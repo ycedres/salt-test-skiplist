@@ -4,10 +4,26 @@ unit = [
 	"tests/unit/modules/test_boto3_route53.py",
 	"tests/unit/modules/test_boto_route53.py",
 	"tests/unit/utils/test_boto3mod.py",
+	# New in 3006.31: need the source tree (pkg/, tools/, changelog/, doc/), not shipped in the RPM
+	"tests/pytests/unit/test_pkg_scripts.py",
+	"tests/pytests/unit/test_pkg_systemd_units.py",
+	"tests/pytests/unit/test_salt_build_backend.py",
+	"tests/pytests/unit/test_salt_onedir_extras.py",
+	"tests/pytests/unit/changelog/",
+	"tests/pytests/unit/doc/",
+	"tests/pytests/unit/pkg/",
 ]
 integration = [
 	"tests/pytests/integration/cli/test_salt_deltaproxy.py",
 	"tests/pytests/integration/proxy/test_deltaproxy.py",
+	# salt.utils.x509 needs cryptography.hazmat.asn1 (cryptography >= 46), not available on the node
+	"tests/pytests/integration/modules/test_x509_v2.py",
+	"tests/pytests/integration/states/test_x509_v2.py",
+]
+functional = [
+	# salt.utils.x509 needs cryptography.hazmat.asn1 (cryptography >= 46), not available on the node
+	"tests/pytests/functional/states/test_x509_v2.py",
+	"tests/pytests/functional/utils/test_x509.py",
 ]
 [skip]
 unit = [
@@ -22,6 +38,13 @@ unit = [
 	# Upstream removed vendored Tornado in https://github.com/saltstack/salt/commit/4baea1a97be0389fabe5307d084579134a1f9b7a
 	"tests/unit/transport/test_ipc.py::IPCMessagePubSubCase::test_async_reading_streamclosederror",
 	"tests/unit/transport/test_ipc.py::IPCMessagePubSubCase::test_multi_client_reading",
+	# Upstream removed M2Crypto from salt/crypt.py (it uses python-cryptography now), but these
+	# tests still feed M2Crypto keys to salt.crypt: they only "pass" upstream because M2Crypto is not installed there
+	"tests/unit/test_crypt.py::TestM2CryptoRegression47124",
+	"tests/pytests/unit/crypt/test_crypt_m2crypto.py::test_sign_message",
+	"tests/pytests/unit/crypt/test_crypt_m2crypto.py::test_sign_message_with_passphrase",
+	"tests/pytests/unit/crypt/test_crypt_m2crypto.py::test_verify_signature",
+	"tests/pytests/unit/crypt/test_crypt_m2crypto.py::test_encrypt_decrypt_bin",
 ]
 integration = [
 	"tests/integration/cli/test_custom_module.py::SSHCustomModuleTest::test_ssh_custom_module",  # Needs investigation: Fails only with Salt Bundle
